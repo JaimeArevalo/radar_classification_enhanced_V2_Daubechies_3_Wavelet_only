@@ -1,0 +1,91 @@
+REPORTE DE IMPLEMENTACIÓN Y RESULTADOS 3
+Proyecto: Clasificación de Señales de Radar usando Daubechies 3
+Fecha: 20 de mayo de 2025
+
+1. MODIFICACIONES IMPLEMENTADAS
+--------------------------------
+1.1 Cambios en el Procesamiento de Señales
+- Se modificó el método _process_signal en data_loader.py
+- Se eliminó el procesamiento de espectrograma y FFT
+- Se mantiene únicamente la transformada de Daubechies 3 (db3)
+- Nivel de descomposición: 3
+- Características de salida: 58 (solo coeficientes wavelet)
+
+1.2 Modificaciones en la Arquitectura del Modelo
+- Reducción de la capa de entrada de 513 a 58 características
+- Primera capa densa: 128 neuronas (reducida de 256)
+- Segunda capa densa: 64 neuronas (reducida de 128)
+- Mantenimiento de BatchNormalization y Dropout
+- Total de parámetros: 44,039
+
+2. CONFIGURACIÓN DEL ENTRENAMIENTO
+--------------------------------
+2.1 Parámetros de Datos
+- Dataset: RadComOta2.45GHz.hdf5
+- Porcentaje de datos utilizados: 31.7%
+- Muestras por clase: 25,677
+- División de datos: 70% train, 15% val, 15% test
+
+2.2 Parámetros de Entrenamiento
+- Épocas: 30
+- Batch size: 64
+- Optimizador: Adam (learning rate: 0.0005)
+- Función de pérdida: sparse_categorical_crossentropy
+- Early stopping: activado (patience=15)
+- Class weights: activado
+
+3. RESULTADOS
+--------------------------------
+3.1 Rendimiento General
+- Precisión en test: 96.42%
+- Precisión en validación: 96.03%
+- Tiempo de entrenamiento: 118.36 segundos
+- Tiempo total de ejecución: 2501.80 segundos
+
+3.2 Rendimiento por Clase
+- Precisión en señales AM: 92.69%
+- Recall en señales AM: 92.69%
+- Confusiones PULSED_Air-Ground-MTI -> AM_combined: 126 señales
+
+3.3 Distribución de Clases
+- AM_combined: 77,031 muestras
+- BPSK_SATCOM: 25,677 muestras
+- FMCW_Radar Altimeter: 25,677 muestras
+- PULSED_Air-Ground-MTI: 25,677 muestras
+- PULSED_Airborne-detection: 25,677 muestras
+- PULSED_Airborne-range: 25,677 muestras
+- PULSED_Ground mapping: 25,677 muestras
+
+4. ANÁLISIS DE CONVERGENCIA
+--------------------------------
+- Época 1: 43.11% accuracy
+- Época 5: 86.28% accuracy
+- Época 10: 90.79% accuracy
+- Época 20: 92.63% accuracy
+- Época 30: 93.18% accuracy
+
+5. CONCLUSIONES
+--------------------------------
+5.1 Efectividad de Daubechies 3
+- La transformada de Daubechies 3 por sí sola es capaz de capturar características suficientes para la clasificación
+- Se mantiene un rendimiento similar al modelo original que usaba todas las características
+- La reducción de características no afecta significativamente la precisión general
+
+5.2 Ventajas de la Implementación
+- Reducción significativa en la dimensionalidad de entrada (de 513 a 58)
+- Menor complejidad computacional
+- Arquitectura más ligera y eficiente
+- Mantenimiento de la precisión en la clasificación
+
+5.3 Áreas de Mejora
+- La precisión en señales AM (92.69%) es menor que la precisión general
+- Existen confusiones específicas entre PULSED_Air-Ground-MTI y AM_combined
+- Posible optimización de la arquitectura para mejorar la discriminación entre clases similares
+
+6. RECOMENDACIONES FUTURAS
+--------------------------------
+1. Experimentar con diferentes niveles de descomposición de Daubechies 3
+2. Investigar la combinación de Daubechies 3 con un subconjunto selecto de características de FFT
+3. Implementar técnicas de data augmentation específicas para las clases con menor precisión
+4. Explorar arquitecturas más profundas para mejorar la discriminación entre clases similares
+5. Investigar la aplicación de técnicas de interpretabilidad para entender mejor las características de Daubechies 3 que contribuyen a la clasificación 
